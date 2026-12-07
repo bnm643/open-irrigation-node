@@ -1,0 +1,21 @@
+{
+  "schema": "oit.reading.v1",
+  "node_key_id": "34750f98bd59fcfc",
+  "public_key": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+  "counter": 1,
+  "unix_time": 1765141200,
+  "source": "pulse_totalizer",
+  "unit": "pulses",
+  "value": 48211,
+  "battery_mV": 3310,
+  "status": 0,
+  "flags": {
+    "photo_hash": true,
+    "tamper": false,
+    "low_battery": false
+  },
+  "photo_hash": "8347d42b754445e1904759849117588d",
+  "signature": "SrsgiBeEzLRHatMCKUG8bTQUFR6jwYX64fn6QfibdkYjIEwGC6mF/RjXIjV45Wa6Vu3nWmiLF8C0CBM4ymb4Dw==",
+  "packet_hex": "4f49010134750f98bd59fcfc01000000d0ea35690105000053bc0000ee0c00008347d42b754445e1904759849117588d4abb20881784ccb4476ad3022941bc6d3414151ea3c185fae1f9fa41f89b764623204c060ba985fd18d7223578e566ba56ede75a688b17c0b4081338ca66f80f",
+  "note": "Signed by the published demo seed 0x01 repeated 32 times. Not a meter key."
+}

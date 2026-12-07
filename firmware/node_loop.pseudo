@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0
+# Pseudocode only. This file is not a build and not a flashing image.
+# Names in quotes are ideas, not a claim that a given SDK call exists.
+
+constants:
+    INTERVAL = 15 minutes
+    PACKET_BYTES = 112
+    DEMO_KEYS_ARE_FORBIDDEN = true
+
+on boot:
+    load Ed25519 keypair from the node's private store
+    # The private key never leaves the node. Enrollment shares only the
+    # 32-byte public key, out of band, while someone is standing at the meter.
+    load last_counter from nonvolatile storage
+    load tamper_latched from nonvolatile storage
+    if the tamper switch is open:
+        tamper_latched = true
+
+every INTERVAL, then deep sleep:
+    sample battery_mV
+    reading = read_sensor()
+    # camera: capture, run a permissively licensed digit model if one is
+    #          installed, else store the picture and set status = sensor_fault
+    # pulse:   reading.value is the raw pulse total, unit = pulses
+    # 4-20 mA: reading.value is microamperes, unit = microamperes
+    # level:   reading.value is head in millimeters, unit = millimeters
+    if the tamper switch opened at any time since the last stored reading:
+        tamper_latched = true
+
+    last_counter = last_counter + 1
+    store last_counter and tamper_latched before transmitting
+    # Storing first means a lost radio packet still advances the counter,
+    # so the next packet cannot reuse a counter the node already signed.
+
+    header = canonical_48_bytes(
+        node_id = first 8 bytes of SHA-256(public_key),
+        counter = last_counter,
+        unix_time = clock if the clock has been set, else 0,
+        source, unit, value, battery_mV, status,
+        photo_hash = first 16 bytes of SHA-256(jpeg) or empty,
+        tamper = tamper_latched,
+        low_battery = battery_mV below the local threshold)
+    packet = header concatenated with Ed25519_sign(header, private_key)
+    assert length(packet) == 112
+
+    radio_wake()
+    radio_send_once(packet)   # one frequency, SF7, 125 kHz, CR 4/5 for the pilot
+    radio_sleep()
+
+    if this node is a sensor and not a relay:
+        deep_sleep(INTERVAL)
+    # A relay is a different job. It stays awake to listen, and it is
+    # powered for that. A sensor node does not forward other packets.
+
+read_sensor camera, when no model is installed:
+    take one still image
+    write the image to the SD card if a card is present
+    return status = sensor_fault and value = 0
+    # A fault is still signed. A gap with no packet is easier to fake
+    # than a signed packet that says the camera did not produce a number.
+
+tamper acknowledgement:
+    # Only while a person holds the local button at the opened enclosure.
+    # That action signs one reading with status left as-is and then clears
+    # tamper_latched. Clearing the flag over the radio is not supported.

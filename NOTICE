@@ -1,0 +1,13 @@
+Open Irrigation Node
+Copyright 2026 Open Irrigation Node contributors
+
+Software and firmware in this repository are licensed under the Apache
+License, Version 2.0. See LICENSE-APACHE-2.0.
+
+Documentation and hardware designs, including the OpenSCAD clamp starter,
+are licensed under Creative Commons Attribution 4.0 International. See
+LICENSE-CC-BY-4.0.
+
+This project does not include code, models, or images from
+AI-on-the-edge-device. That project is credited in the documentation and
+remains under its own license.
